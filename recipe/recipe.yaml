@@ -2,17 +2,11 @@
 schema_version: 1
 
 context:
-  version: "3.31.0"
+  version: "3.32.0"
   go_mod: github.com/errata-ai/vale
-  go_build: go build -v --buildmode=pie -trimpath -modcacherw -ldflags "-s -w -X main.version=${{ version }}"
   go_mod_xz: github.com/xi2/xz
   go_mod_ts_julia: github.com/jdkato/go-tree-sitter-julia/julia
   go_mod_mathjax: github.com/litao91/goldmark-mathjax
-  license_ignore: ${{ go_mod_xz }} ${{ go_mod_ts_julia }} ${{ go_mod_mathjax }} ${{ go_mod }}
-  mkdir: ${{ "mkdir -p" if unix else "md" }}
-  grep: ${{ "grep -iE " if unix else "findstr /r /c:" }}
-  ls: ${{ "ls -lathr" if unix else "dir" }}
-  slash: ${{ "/" if unix else "\\" }}
 
 recipe:
   name: vale
@@ -20,10 +14,12 @@ recipe:
 
 source:
   - url: https://github.com/vale-cli/vale/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 9c304571bedd8a244e4b2cc95b8ce591a40a0aa831add6bd3dc4a0dc4493892a
+    sha256: a0b9b8cb49a2df1c3970b21c9a2cb9f86367bb1ba443f81bfcf908d0837479f9
     target_directory: src/${{ go_mod }}
     patches:
       - 0000-use-conda-prefix.patch
+  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/vale_${{ version }}_checksums.txt
+    sha256: 35ddd88c41f5f47cdac2157740331c4af7d76cd6a9251def7bdcfcb7c35a4a49
   # licenses
   - url: https://raw.githubusercontent.com/xi2/xz/refs/heads/master/LICENSE
     sha256: 5c640056d513f276d56635af7a0bed81cb7eac02a31b6e56d40c416557a8d8ce
@@ -32,76 +28,8 @@ source:
     sha256: 3f142cc83e59348b0845af29babd2a64fa5083c11a250a0f2fa8d38d62b986b4
     target_directory: license-files-manual/github.com/smacker/go-tree-sitter
   - url: https://raw.githubusercontent.com/jdkato/go-tree-sitter-julia/refs/heads/main/LICENSE
-    target_directory: license-files-manual/{{ go_mod_ts_julia }}
+    target_directory: license-files-manual/${{ go_mod_ts_julia }}
     sha256: 65f973689767066d26c57ed095d64ba8618f482d4cb28e5eaa0089372a2616ff
-  # TODO: remove after https://github.com/conda-forge/vale-feedstock/issues/107
-  # grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-bash.zip
-    sha256: 33c0bba143c94a3c744746ae4ee9e9c24c3d0247e08bf6d9a23a1f63e5f160af
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-c.zip
-    sha256: ec061ac295b6378135db0b9bcbd0c7684478f14411f6f2fc91eab5954ec8bb54
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-cpp.zip
-    sha256: 693153c9dd30422cbbd51b897290da2850a2c771e13be0f8e36f8dc0a283dd86
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-csharp.zip
-    sha256: eb373c75dffc32e1d910cbbec4a97e89b23805e8eff5e984e9cb2680885e0943
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-css.zip
-    sha256: 63748f96ea6ad212d74f3eac7333e32577bd8cc7ba958f4df4516c8a18eef5ab
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-elixir.zip
-    sha256: acbb25cce1f80e6b3a73a5a0c3a9a539ddb952c65ae658de5455196cb867d68c
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-elm.zip
-    sha256: 9251d64ad72576e0d3d1bd5bc2b676ec8faf387b49dbbfe2dd1a796836413185
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-go.zip
-    sha256: 62068cfc35e2754854cf9af35b50880cd9ea3c2e2b7db0ba911fe4a71fdafe94
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-java.zip
-    sha256: f83146203187d69c9614a18600c4b62ce9774555ebd8cfcdc1a3d4cc4eec96fc
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-javascript.zip
-    sha256: 263a04386a0a977f09b56e74277a66ff5e93efdcd4b0014669b9e3b8423b994a
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-julia.zip
-    sha256: 315b9fc828d593ac7ad38d5fe5f67f1e74fefeb9d739236fc02e9ee897e68375
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-kotlin.zip
-    sha256: 023e709541074450d347cfe005d944f478f68e1e2c0df996299677ed65beeb0b
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-lua.zip
-    sha256: 97312805e27d88750bda10b60a808b60c7a22ebbc12bdb76f471fd1494c247fe
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-php.zip
-    sha256: 76af8a47823b984a96cd28bb59ee2388147f8726ea3dda2a12b06b8e96af90a2
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-proto.zip
-    sha256: 63c56aad85d4510e1b1aef036df14606260f8d5c670c02e4a7b827edaff706a5
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-python.zip
-    sha256: f7475ae65ad96a2a27288ba74a94abe92959a8e005fd6b589189ae246eb52c13
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-ruby.zip
-    sha256: fde9aba79892a77b91083448509b612a2f9c6c781596843c9307cb3efc03285c
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-rust.zip
-    sha256: a70bbacaf0bc3ec2e9af4c93dda0d0b86113145ce246e7f25fb8440323a66ee9
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-toml.zip
-    sha256: 29cafcc21181cf2aa2eb8491ff2c9723c7617aabf66276a1dc51ad7d6e509a5c
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-tsx.zip
-    sha256: 4f6d355df7d3b533067fff629a9db5aa6e6c648b6f1ff6dd57fe6de894a43ee8
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-typescript.zip
-    sha256: 40bd73affb9152449c44fbe0fbce55472d0c6f7fa5c286d31b19378728647d15
-    target_directory: grammars
-  - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/grammar-yaml.zip
-    sha256: a9efb136c254d9451d1b3c2bba3b4099e5443a213e0b1fe684f2966d7eaf2b18
-    target_directory: grammars
 
 build:
   number: 0
@@ -110,30 +38,26 @@ build:
     - target_platform == "linux-ppc64le"
 
 outputs:
-  - package:
-      name: vale
+  # fetch grammars until https://github.com/conda-forge/vale-feedstock/issues/107
+  - staging:
+      name: staging
     build:
       script:
         env:
-          GOPATH: ${{ "$SRC_DIR" if unix else "%SRC_DIR%" }}
-        content:
-          - if: unix
-            then:
-              - mkdir -p "${{ PREFIX }}/share/vale/styles/config"
-              - cp -r "grammars/styles/config/grammars/" "${{ PREFIX }}/share/vale/styles/config/grammars/"
-            else:
-              - md "${{ PREFIX }}\share\vale\styles\config"
-              - xcopy /s /y "grammars\styles\config\grammars\" "${{ PREFIX }}\share\vale\styles\config\grammars\"
-          - cd "src/${{ go_mod }}"
-          - ${{ go_build }} -o "${{ "$PREFIX/bin/" if unix else "%LIBRARY_BIN%\\" }}vale${{ ".exe" if win }}" ./cmd/vale
-          - |-
-            go-licenses save ./cmd/vale --save_path "${{ "$SRC_DIR" if unix else "%SRC_DIR%" }}/license-files"
-              {%- for i in license_ignore | split %} --ignore=${{ i }}{% endfor %}
-          - ${{ ls }} "${{ "$SRC_DIR" if unix else "%SRC_DIR%" }}/license-files"
+          PKG_VERSION: ${{ version }}
+          CHECKSUMS: vale_${{ version }}_checksums.txt
+          VALE_GO_MOD: ${{ go_mod }}
+          LICENSE_IGNORE: ${{ go_mod }} ${{ go_mod_xz }} ${{ go_mod_ts_julia }} ${{ go_mod_mathjax }}
+        file: build_vale.py
     requirements:
       build:
         - ${{ compiler("go-nocgo") }}
         - go-licenses
+        - python >=3.11
+
+  - package:
+      name: vale
+    inherit: staging
     tests:
       - package_contents:
           strict: true
