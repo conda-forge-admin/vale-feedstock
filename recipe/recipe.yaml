@@ -2,7 +2,7 @@
 schema_version: 1
 
 context:
-  version: "3.33.1"
+  version: "3.33.2"
   go_mod: github.com/errata-ai/vale
   go_mod_xz: github.com/xi2/xz
   go_mod_ts_julia: github.com/jdkato/go-tree-sitter-julia/julia
@@ -14,12 +14,12 @@ recipe:
 
 source:
   - url: https://github.com/vale-cli/vale/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 2924c5cd135ed7f385b9b43c491f6912c87a673a6873d6465eb8fbafa2ebea62
+    sha256: 09d4ae08f1fe15278ed3a643d835f7d7d180e8c9ad208e4c72a1f96915827695
     target_directory: src/${{ go_mod }}
     patches:
       - 0000-use-conda-prefix.patch
   - url: https://github.com/vale-cli/vale/releases/download/v${{ version }}/vale_${{ version }}_checksums.txt
-    sha256: 0e6e8133349d0d11d9d8094e79c3e853818cb083c6dfcd2ddfff640e83dde995
+    sha256: 4be39c21f364cdfa7045774030688e031eda87e95804a32b4687669bff48c8a0
   # licenses
   - url: https://raw.githubusercontent.com/xi2/xz/refs/heads/master/LICENSE
     sha256: 5c640056d513f276d56635af7a0bed81cb7eac02a31b6e56d40c416557a8d8ce
